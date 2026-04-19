@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Register Complaint</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to top, rgba(60, 60, 60, 0.7), rgba(62, 62, 62, 0.7)), url("image.jpeg");
+            background-size: cover;
+            text-align: center;
+            color: white;
+        }
+
+        .step-indicator {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ddd;
+            margin-top: 40px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 36px;
+        }
+
+        .category-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .card-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        /* SPA SYSTEM */
+        
+        .spa-container {
+            position: relative;
+            width: 100%;
+            overflow-x: hidden;
+            min-height: 60vh;
+        }
+        
+        .step-view {
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .active-step {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+            position: relative;
+        }
+        
+        .hidden-step-left {
+            transform: translateX(-50px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .hidden-step-right {
+            transform: translateX(50px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Material Ripple */
+        .category-card {
+            position: relative;
+            overflow: hidden;
+            background: white;
+            color: black;
+            width: 220px;
+            padding: 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent; 
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.15);
+            transform: scale(0);
+            animation: ripple-effect 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-effect {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            color: black;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .form-container input,
+        .form-container textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        .submit-btn {
+            background: #ff9933;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Colored Borders on Hover */
+        .category-card.water:hover { border-color: #0d6efd; }
+        .category-card.road:hover { border-color: #6c757d; }
+        .category-card.waste:hover { border-color: #198754; }
+        .category-card.electric:hover { border-color: #ffc107; }
+
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        .back-btn:hover { color: black; }
+
+        .close-btn {
+            display: none; /* Hide old close button since we have Back now */
+        }
+
+        .AshokStambh img {
+            height: 50px;
+            padding-left: -90px;
+            margin-left: -540px;
+            background: transparent;
+            mix-blend-mode: multiply;
+        }
+
+        .logo {
+            color: black;
+            font-size: 35px;
+            font-family: Arial;
+            margin-left: -80px;
+        }
+
+        /* Navigation Buttons */
+        .nav-btn {
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 22px;
+            border-radius: 25px;
+            display: inline-block;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInBtn 0.8s ease-out forwards;
+        }
+
+        .nav-home {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        .nav-home:hover {
+            background: white;
+            color: black;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.4);
+        }
+
+        .nav-profile {
+            background: #ff9933;
+            color: white;
+            border: 2px solid #ff9933;
+        }
+        .nav-profile:hover {
+            background: #e68a2e;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 153, 51, 0.5);
+        }
+
+        @keyframes fadeInBtn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav style="display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: transparent; width: 100%; box-sizing: border-box;">
+        
+        <!-- Top Left: Logo & Title -->
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="https://w7.pngwing.com/pngs/993/265/png-transparent-sarnath-museum-lion-capital-of-ashoka-pillars-of-ashoka-state-emblem-of-india-national-symbols-of-india-symbol.png" 
+                 alt="AshokStambh" 
+                 style="height: 55px; mix-blend-mode: multiply; background: transparent;">
+            <h2 style="color: black; margin: 0; font-size: 32px; font-family: Arial, sans-serif; font-weight: bold;">JanSamadhan</h2>
+        </div>
+
+        <!-- Top Right: Navigation Buttons -->
+        <div style="display: flex; gap: 20px;">
+            <a href="index.html" class="nav-btn nav-home">Home</a>
+            <a href="profile.html" class="nav-btn nav-profile">Profile</a>
+        </div>
+        
+    </nav>
+
+
+    <main class="spa-container">
+        
+        <!-- STEP 1 VIEW -->
+        <div id="step1View" class="step-view active-step">
+            <div class="step-indicator">STEP 1 OF 3: CATEGORY SELECTION</div>
+            <h1>Select Complaint Category</h1>
+
+            <div class="category-container">
+                <div class="category-card water" onclick="createRipple(event, 'Water Issues')">
+                    <div class="card-icon">💧</div>
+                    <h3>Water Issues</h3>
+                    <p>Leakage & shortage</p>
+                </div>
+
+                <div class="category-card road" onclick="createRipple(event, 'Road Problems')">
+                    <div class="card-icon">🛣️</div>
+                    <h3>Road Problems</h3>
+                    <p>Potholes & damage</p>
+                </div>
+
+                <div class="category-card waste" onclick="createRipple(event, 'Waste Management')">
+                    <div class="card-icon">🗑️</div>
+                    <h3>Waste Management</h3>
+                    <p>Garbage problems</p>
+                </div>
+
+                <div class="category-card electric" onclick="createRipple(event, 'Electricity Issues')">
+                    <div class="card-icon">⚡</div>
+                    <h3>Electricity Issues</h3>
+                    <p>Power cuts</p>
+                </div>
+            </div>
+        </div>
+
+
+    <!-- Complaint Form Popup -->
+
+        <!-- STEP 2 VIEW -->
+        <div id="step2View" class="step-view hidden-step-right">
+            <div class="form-container">
+                <button class="back-btn" onclick="closeForm()">⬅️ Back to Categories</button>
+                <div class="step-indicator" style="margin-top:0;">STEP 2 OF 3: COMPLAINT DETAILS</div>
+                <h2 id="formTitle">Register Complaint</h2>
+
+                <input type="text" placeholder="Your Name" required>
+
+                <input type="tel" placeholder="Mobile Number" maxlength="10"
+                    oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                <small style="color:gray;">Enter 10 digit mobile number</small>
+
+                <input type="email" placeholder="E-mail" required>
+
+                <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; width: 100%;">
+                    <input type="text" id="locationInput" placeholder="Location (e.g., Near Station)" style="margin: 0; flex-grow: 1;" required>
+                    <button type="button" id="getLocationBtn" onclick="fetchLiveLocation()" style="background: #ff9933; color: white; border: none; border-radius: 5px; padding: 10px 15px; font-weight: bold; cursor: pointer; white-space: nowrap;">
+                        📍 Live GPS
+                    </button>
+                </div>
+                <span id="locationStatus" style="font-size: 12px; display: block; text-align: left; margin-bottom: 5px;"></span>
+                <input type="hidden" id="latInput">
+                <input type="hidden" id="lngInput">
+
+                <textarea placeholder="Describe your complaint" required></textarea>
+
+                <label>Upload Photo:</label>
+                <input type="file" required>
+
+                <button class="submit-btn" onclick="submitComplaint()">Submit Complaint</button>
+                <p id="complaintID"></p>
+            </div>
+        </div>
+
+    </main>
+
+
+    <script type="module">
+        import { client } from './config.js';
+
+        window.createRipple = function(event, type) {
+            const card = event.currentTarget;
+            
+            // Generate Material Ripple
+            const ripple = document.createElement("span");
+            const rect = card.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.classList.add("ripple");
+            
+            const existing = card.querySelector('.ripple');
+            if(existing) existing.remove();
+            
+            card.appendChild(ripple);
+            
+            // Trigger SPA sliding after ripple effect
+            setTimeout(() => {
+                openForm(type);
+            }, 350);
+        }
+
+        // Slide forward to Form
+        window.openForm = function(type) {
+            document.getElementById("formTitle").innerText = type + " Complaint";
+            document.getElementById("complaintID").innerHTML = ""; 
+            
+            const step1 = document.getElementById("step1View");
+            const step2 = document.getElementById("step2View");
+            
+            step1.classList.remove("active-step");
+            step1.classList.add("hidden-step-left");
+            
+            step2.classList.remove("hidden-step-right");
+            step2.classList.add("active-step");
+        }
+
+        // Slide back to Categories
+        window.closeForm = function() {
+            const step1 = document.getElementById("step1View");
+            const step2 = document.getElementById("step2View");
+            
+            step2.classList.remove("active-step");
+            step2.classList.add("hidden-step-right");
+            
+            step1.classList.remove("hidden-step-left");
+            step1.classList.add("active-step");
+        }
+
+        window.fetchLiveLocation = function() {
+            const statusSpan = document.getElementById("locationStatus");
+            const latInput = document.getElementById("latInput");
+            const lngInput = document.getElementById("lngInput");
+            const locationInput = document.getElementById("locationInput");
+            
+            if (!navigator.geolocation) {
+                statusSpan.innerText = "Geolocation is not supported by your browser.";
+                statusSpan.style.color = "red";
+                return;
+            }
+
+            statusSpan.innerText = "Locating...";
+            statusSpan.style.color = "blue";
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    latInput.value = lat;
+                    lngInput.value = lng;
+                    locationInput.value = "Live Location Captured [Lat: " + lat.toFixed(4) + ", Lng: " + lng.toFixed(4) + "]";
+                    statusSpan.innerText = "";
+                },
+                (error) => {
+                    statusSpan.innerText = "Error: Please enable location permissions.";
+                    statusSpan.style.color = "red";
+                }
+            );
+        }
+
+        // Handle complaint submission
+        window.submitComplaint = async function() {
+            try {
+                // 1. Authentication Check
+                const { data: { user }, error: authError } = await client.auth.getCurrentUser();
+                
+                if (authError || !user) {
+                    alert("⚠️ Please log in to submit a complaint.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                // 2. Fetch Form Data
+                const category = document.getElementById("formTitle").innerText.replace(" Complaint", "");
+                const nameInput = document.querySelector("input[placeholder='Your Name']");
+                const emailInput = document.querySelector("input[placeholder='E-mail']");
+                const mobileInput = document.querySelector("input[placeholder='Mobile Number']");
+                const locationInput = document.getElementById("locationInput");
+                const descriptionInput = document.querySelector("textarea");
+                const photoInput = document.querySelector("input[type='file']");
+
+                // Basic Validation Check
+                if (!nameInput.value || !emailInput.value || !mobileInput.value || !locationInput.value || !descriptionInput.value || !photoInput.files[0]) {
+                    alert("⚠️ Please fill out all fields and select a photo.");
+                    return;
+                }
+
+                const file = photoInput.files[0];
+                const fileName = `${user.id}_${Date.now()}_${file.name}`;
+                const trackingId = "CMP-" + Math.floor(Date.now() % 100000) + Math.floor(Math.random() * 99);
+                
+                // Disable button and set loading state dynamically
+                const submitBtn = document.querySelector(".submit-btn");
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = "0.6";
+                document.getElementById("complaintID").innerHTML = "<i>Uploading photo and submitting... please wait.</i>";
+                
+                // 3. Storage Upload Step
+                const { error: uploadErr } = await client.storage.from('complaints').upload(fileName, file);
+                
+                if (uploadErr) {
+                    console.error("Storage upload error:", uploadErr);
+                    alert("Photo upload failed. Check file size or type.");
+                    document.getElementById("complaintID").innerHTML = "";
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = "1";
+                    return;
+                }
+
+                // Retrieve uploaded photo URL
+                const urlRes = client.storage.from('complaints').getPublicUrl(fileName);
+                const finalPhotoUrl = urlRes?.data?.publicUrl || urlRes?.publicUrl || urlRes;
+
+                // 4. Database Insert Step
+                const rawLat = document.getElementById('latInput').value;
+                const rawLng = document.getElementById('lngInput').value;
+                const latFinal = rawLat ? parseFloat(rawLat) : null;
+                const lngFinal = rawLng ? parseFloat(rawLng) : null;
+
+                const { error: dbErr } = await client.database.from('complaints').insert([{
+                    tracking_id: trackingId,
+                    user_id: user.id,
+                    category: category,
+                    citizen_name: nameInput.value.trim(),
+                    mobile: mobileInput.value.trim(),
+                    location: locationInput.value.trim(),
+                    latitude: latFinal,
+                    longitude: lngFinal,
+                    description: descriptionInput.value.trim(),
+                    photo_url: finalPhotoUrl,
+                    status: 'Pending'
+                }]);
+
+                if (dbErr) {
+                    console.error("Database insert error:", dbErr);
+                    alert("Failed to save complaint details to the database. " + (dbErr.message || ""));
+                    document.getElementById("complaintID").innerHTML = "";
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = "1";
+                    return;
+                }
+
+                // 5. Success Flow
+                document.getElementById("complaintID").innerHTML = `
+                    <div style="color: green; font-size: 16px; margin-top: 15px;">
+                        ✅ Submitted Successfully!<br>
+                        Tracking ID: <b style="color: black;">${trackingId}</b>
+                    </div>
+                `;
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                
+                // Optional: reset form fields
+                nameInput.value = "";
+                mobileInput.value = "";
+                locationInput.value = "";
+                descriptionInput.value = "";
+                photoInput.value = "";
+
+                // Automatically clean up fields and close form after 4 seconds
+                setTimeout(() => {
+                    nameInput.value = "";
+                    mobileInput.value = "";
+                    locationInput.value = "";
+                    descriptionInput.value = "";
+                    photoInput.value = "";
+                    closeForm();
+                }, 4000);
+
+            } catch (err) {
+                console.error("Unexpected submission error:", err);
+                alert("An unexpected error occurred. Please try again.");
+                document.getElementById("complaintID").innerHTML = "";
+            }
+        };
+    </script>

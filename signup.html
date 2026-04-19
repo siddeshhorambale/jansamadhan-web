@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - JanSamadhan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --bg-gradient-start: #f8fafc;
+            --bg-gradient-end: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --input-border: #cbd5e1;
+            --input-focus: #f97316;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+        }
+
+        /* Decorative background elements */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.5;
+        }
+        .shape1 {
+            width: 400px;
+            height: 400px;
+            background: #f97316;
+            top: -100px;
+            right: -100px; /* Swapped positions for variation */
+        }
+        .shape2 {
+            width: 300px;
+            height: 300px;
+            background: #3b82f6;
+            bottom: -50px;
+            left: -50px;
+        }
+
+        .login-container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 20px 48px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255,255,255,0.5);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        .input-group input::placeholder {
+            color: transparent;
+        }
+
+        .input-group input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            background: #fff;
+            padding: 0 4px;
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label {
+            top: 0;
+            font-size: 12px;
+            color: var(--input-focus);
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button.submit-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        button.submit-btn:active {
+            transform: translateY(0);
+        }
+
+        button.submit-btn.loading {
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .footer-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .status-msg {
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-msg.error {
+            color: #ef4444;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+        
+        .status-msg.success {
+            color: #065f46;
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+
+    <div class="login-container">
+        <div class="header">
+            <h2>Create Account</h2>
+            <p>Join JanSamadhan today</p>
+        </div>
+
+        <div id="status-msg" class="status-msg"></div>
+
+        <div class="input-group">
+            <input type="email" id="email" placeholder=" " required autocomplete="email">
+            <label for="email">Email Address</label>
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="password" placeholder=" " required autocomplete="new-password">
+            <label for="password">Password</label>
+        </div>
+
+        <button id="signup-btn" class="submit-btn" onclick="signup()">
+            <div id="spinner" class="spinner"></div>
+            <span id="btn-text">Sign Up</span>
+        </button>
+
+        <div class="footer-link">
+            Already have an account? <a href="login.html">Login here</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { client } from './insforge.js';
+
+        window.signup = async function() {
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("password").value;
+            let statusMsg = document.getElementById("status-msg");
+            let btn = document.getElementById("signup-btn");
+            let spinner = document.getElementById("spinner");
+            let btnText = document.getElementById("btn-text");
+
+            if (!email || !password) {
+                statusMsg.className = "status-msg error";
+                statusMsg.textContent = "Please enter both Email and Password.";
+                statusMsg.style.display = "block";
+                return;
+            }
+
+            // Loading state
+            statusMsg.style.display = "none";
+            btn.classList.add("loading");
+            spinner.style.display = "block";
+            btnText.textContent = "Signing up...";
+
+            const { data, error } = await client.auth.signUp({ 
+                email, 
+                password 
+            });
+
+            if (data?.user) {
+                // Also create the profile record in public.users
+                await client.database.from('users').insert([{
+                    id: data.user.id,
+                    email: email,
+                    role: 'citizen'
+                }]);
+            }
+
+            // Reset loading state
+            btn.classList.remove("loading");
+            spinner.style.display = "none";
+            btnText.textContent = "Sign Up";
+
+            if (error) {
+                statusMsg.className = "status-msg error";
+                statusMsg.textContent = "Signup failed: " + error.message;
+                statusMsg.style.display = "block";
+            } else {
+                statusMsg.className = "status-msg success";
+                statusMsg.innerHTML = "Signup successful! You can now <a href='login.html' style='color:#065f46;text-decoration:underline;'>log in</a>.";
+                statusMsg.style.display = "block";
+                // Optionally redirect after a delay
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 2000);
+            }
+        };
+
+        // Add Enter key support
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                signup();
+            }
+        });
+    </script>
+</body>
+</html>

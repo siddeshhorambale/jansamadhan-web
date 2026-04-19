@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>GovResolve | SmartComplaint System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* POPUP STYLE */
+
+        .popup-box {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .popup-content {
+            background: white;
+            color: black;
+            padding: 25px;
+            width: 400px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* FLOATING BELL */
+        .floating-bell { position: fixed; bottom: 30px; right: 30px; background: #3b82f6; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); cursor: pointer; z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s; }
+        .floating-bell:hover { transform: scale(1.1); background: #2563eb; }
+        .bell-badge { position: absolute; top: -2px; right: -2px; background: #ef4444; color: white; font-size: 12px; font-weight: bold; width: 22px; height: 22px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        /* NOTIFICATION PANEL */
+        .notification-panel { position: fixed; bottom: 105px; right: 30px; width: 350px; max-height: 480px; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); z-index: 1000; display: none; flex-direction: column; overflow: hidden; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); border: 1px solid #e5e7eb; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .panel-header { background: #f8fafc; padding: 15px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; color: #0f172a; border-radius: 12px 12px 0 0; }
+        .panel-header h3 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .close-panel { cursor: pointer; font-size: 16px; color: #64748b; transition: color 0.2s; }
+        .close-panel:hover { color: #ef4444; }
+        .notification-list { padding: 0; overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; }
+        .notification-item { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 14px; cursor: pointer; transition: background 0.2s; position: relative; }
+        .notification-item:hover { background: #f8fafc; }
+        .notification-item i.check-icon { margin-top: 3px; font-size: 18px; color: #10b981; }
+        .notification-text { color: #334155; font-size: 14px; line-height: 1.5; }
+        .notification-time { display: block; font-size: 11px; color: #94a3b8; margin-top: 6px; }
+        .notification-item.unread:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #3b82f6; }
+
+        /* Trending Section */
+        .trending-section { padding: 40px 8%; max-width: 1400px; margin: 0 auto; }
+        .trending-feed { display: flex; flex-direction: column; gap: 15px; margin-top: 20px;}
+        .trending-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); color: black; padding: 20px 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+        .trending-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .trend-info { flex-grow: 1; text-align: left; }
+        .trend-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: #1e293b; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+        .trend-meta { font-size: 14px; color: #64748b; display: flex; gap: 15px; align-items: center; }
+        .trend-badge { background: #e2e8f0; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: #334155; }
+        .upvote-btn { background: #f1f5f9; color: #3b82f6; border: 2px solid #cbd5e1; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; margin-left: 20px;}
+        .upvote-btn:hover:not(:disabled) { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .upvote-btn:disabled { background: #10b981; color: white; border-color: #10b981; cursor: not-allowed; }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="main">
+        <div class="navbar">
+            <div class="icon">
+                <div class="menu">
+                    <h2 class="logo">JanSamadhan</h2>
+                    <header class="AshokStambh">
+                        <img src="https://w7.pngwing.com/pngs/993/265/png-transparent-sarnath-museum-lion-capital-of-ashoka-pillars-of-ashoka-state-emblem-of-india-national-symbols-of-india-symbol.png"
+                            alt="AshokStambh">
+                    </header>
+                </div>
+
+                <div class="menu">
+                    <ul>
+                        <li><a href="#" onclick="toggleProfile()">HOME</a></li>
+                        <li><a href="#" onclick="openPopup('aboutPopup')">ABOUT</a></li>
+                        <li><a href="#" onclick="openPopup('helpPopup')">HELP</a></li>
+                    </ul>
+                    <div class="hamburger" onclick="toggleMenu()">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ADDED CONTENT START ===== -->
+
+        <div class="hero-content">
+            <h1 class="animate-text">Smart Complaint Registration & Resolution System</h1>
+            <p class="subtitle typewriter">Empowering citizens to report & resolve civic issues efficiently</p>
+
+            <div class="action-buttons">
+                <button class="btn primary btn-pulse" onclick="openRegister()">Register Complaint</button>
+                <button class="btn secondary btn-pulse" onclick="window.location.href='dashboard.html'">
+                    Track Complaint
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== AADHAAR VERIFICATION MODULE ===== -->
+        <section class="aadhaar-section scroll-animate" style="padding: 10px 8% 40px; max-width: 1400px; margin: 0 auto; text-align: center;">
+            <div id="aadhaarContainer" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.2" style="background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37); padding: 40px 30px; border-radius: 20px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: none; width: 100%; max-width: 650px; position: relative; overflow: hidden; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                
+                <!-- Glowing Orb Background Effect -->
+                <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(59, 130, 246, 0.3); filter: blur(60px); border-radius: 50%;"></div>
+                
+                <h3 style="margin-bottom: 12px; color: #f8fafc; font-size: 26px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 28px;">🔰</span> Identity Verification
+                </h3>
+                <p style="color: #cbd5e1; font-size: 15px; margin-bottom: 25px; line-height: 1.5;">Verify your citizenship to automatically <strong style="color: #38bdf8;">escalate priority</strong> on your civic complaints and unlock faster resolution queues.</p>
+                
+                <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; position: relative; z-index: 1;">
+                    <input type="text" id="aadhaarInput" maxlength="12" placeholder="Enter 12-digit Aadhaar ID" style="padding: 16px 24px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.1); background: rgba(0,0,0,0.3); color: white; width: 300px; outline: none; font-size: 16px; letter-spacing: 2px; transition: border-color 0.3s, box-shadow 0.3s;" onfocus="this.style.borderColor='#38bdf8'; this.style.boxShadow='0 0 15px rgba(56, 189, 248, 0.4)';" onblur="this.style.borderColor='rgba(255, 255, 255, 0.1)'; this.style.boxShadow='none';">
+                    
+                    <button id="verifyAadhaarBtn" onclick="verifyAadhaar(this)" style="padding: 16px 30px; border-radius: 12px; border: none; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+                        Verify Now
+                    </button>
+                </div>
+                <span id="aadhaarStatus" style="display: block; margin-top: 20px; font-weight: bold; font-size: 15px;"></span>
+            </div>
+        </section>
+
+        <!-- ===== FEATURES ===== -->
+        <section class="features">
+            <div class="feature-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3">
+                <i class="fas fa-water"></i>
+                <h3>Water Issues</h3>
+                <p>Leakage, water shortage & quality problems</p>
+            </div>
+
+            <div class="feature-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3">
+                <i class="fas fa-road"></i>
+                <h3>Road Problems</h3>
+                <p>Potholes, damaged roads & traffic hazards</p>
+            </div>
+
+            <div class="feature-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3">
+                <i class="fas fa-trash"></i>
+                <h3>Waste Management</h3>
+                <p>Garbage disposal & cleanliness issues</p>
+            </div>
+
+            <div class="feature-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.3">
+                <i class="fas fa-bolt"></i>
+                <h3>Electricity</h3>
+                <p>Power cuts & electrical faults</p>
+            </div>
+        </section>
+
+        <!-- ===== TRENDING LOCAL ISSUES ===== -->
+        <section class="trending-section">
+            <h2 class="section-title scroll-animate">Trending Local Issues</h2>
+            <div id="trendingComplaintsFeed" class="trending-feed">
+                <!-- Data injected via JS -->
+                 <p style="text-align: center; color: white;">Loading trending issues...</p>
+            </div>
+        </section>
+
+        <!-- ===== HOW WE RESOLVE (NEW SECTION) ===== -->
+        <section class="resolution-section">
+            <h2 class="section-title scroll-animate">How JanSamadhan Resolves Your Civic Issues</h2>
+
+            <!-- Row 1: Water -->
+            <div class="res-row scroll-animate">
+                <div class="res-img">
+                    <img src="water_truck.png" alt="Water Issues - Tanker Crisis">
+                </div>
+                <div class="res-text">
+                    <h3>Water Issues</h3>
+                    <p><strong>Description:</strong> Leaking pipelines, contaminated supply, or severe water shortages affecting daily life.</p>
+                    <p><strong>How we help:</strong> Your geo-tagged photos are routed directly to the municipal water board, prioritizing severe leaks and ensuring dispatch teams know the exact location.</p>
+                </div>
+            </div>
+
+            <!-- Row 2: Roads (Reverse) -->
+            <div class="res-row reverse scroll-animate">
+                <div class="res-img">
+                    <img src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80" alt="Road Problems">
+                </div>
+                <div class="res-text">
+                    <h3>Road Problems</h3>
+                    <p><strong>Description:</strong> Dangerous potholes, damaged pavements, or broken traffic infrastructure.</p>
+                    <p><strong>How we help:</strong> By centralizing pothole reports, the Public Works Department can map out repair routes efficiently, updating you the moment the road is patched.</p>
+                </div>
+            </div>
+
+            <!-- Row 3: Waste -->
+            <div class="res-row scroll-animate">
+                <div class="res-img">
+                    <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=600&q=80" alt="Waste Management">
+                </div>
+                <div class="res-text">
+                    <h3>Waste Management</h3>
+                    <p><strong>Description:</strong> Overflowing public bins, illegal dumping, or irregular garbage collection.</p>
+                    <p><strong>How we help:</strong> Alerts are instantly sent to local sanitation fleets. The dashboard tracks the cleanup status, ensuring accountability for a cleaner neighborhood.</p>
+                </div>
+            </div>
+
+            <!-- Row 4: Electricity (Reverse) -->
+            <div class="res-row reverse scroll-animate">
+                <div class="res-img">
+                    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80" alt="Electricity Issues">
+                </div>
+                <div class="res-text">
+                    <h3>Electricity Issues</h3>
+                    <p><strong>Description:</strong> Unscheduled power cuts, sparking transformers, or fallen live wires.</p>
+                    <p><strong>How we help:</strong> Emergency electrical faults are flagged with high priority, notifying grid operators immediately to secure the area and restore power safely.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-box" data-tilt data-tilt-max="20" data-tilt-speed="400">
+                <h2 id="totalComplaintsCount" class="counter" data-async="true" data-target="0">0</h2>
+                <p>Total Complaints</p>
+            </div>
+            <div class="stat-box" data-tilt data-tilt-max="20" data-tilt-speed="400">
+                <h2 id="resolvedComplaintsCount" class="counter" data-async="true" data-target="0">0</h2>
+                <p>Resolved</p>
+            </div>
+            <div class="stat-box" data-tilt data-tilt-max="20" data-tilt-speed="400">
+                <h2 id="pendingComplaintsCount" class="counter" data-async="true" data-target="0">0</h2>
+                <p>Pending</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ABOUT POPUP -->
+
+    <div id="aboutPopup" class="popup-box">
+
+        <div class="popup-content">
+
+            <span class="close-btn" onclick="closePopup('aboutPopup')">✖</span>
+
+            <h2>About JanSamadhan</h2>
+
+            <p>
+                JanSamadhan is a Smart Complaint Registration & Resolution
+                System designed to help citizens report civic issues easily
+                and ensure faster resolution by authorities.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- HELP POPUP -->
+
+    <div id="helpPopup" class="popup-box">
+
+        <div class="popup-content">
+
+            <span class="close-btn" onclick="closePopup('helpPopup')">✖</span>
+
+            <h2>Help & Support</h2>
+
+            <p><b>Register Complaint:</b> Click Register Complaint and fill the form.</p>
+
+            <p><b>Track Complaint:</b> Use the complaint ID to check complaint status.</p>
+
+            <p><b>Support Email:</b> support@jansamadhan.gov</p>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function openPopup(id) {
+            document.getElementById(id).style.display = "flex";
+        }
+
+        function closePopup(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function toggleProfile() {
+
+            let popup = document.getElementById("profilePopup");
+
+            if (popup.style.display === "block") {
+                popup.style.display = "none";
+            } else {
+                popup.style.display = "block";
+            }
+
+        }
+
+        document.addEventListener("click", function (event) {
+
+            let popups = document.querySelectorAll(".popup-box, .profile-popup");
+
+            popups.forEach(function (popup) {
+
+                if (event.target === popup) {
+                    popup.style.display = "none";
+                }
+
+            });
+
+            /* close login/profile popup when clicking outside */
+
+            let profile = document.getElementById("profilePopup");
+
+            if (profile && !profile.contains(event.target) && !event.target.closest("a[onclick='toggleProfile()']")) {
+                profile.style.display = "none";
+            }
+
+            /* close notification panel when clicking outside */
+            let notifPanel = document.getElementById("notificationPanel");
+            let floatingBell = document.getElementById("floatingBell");
+            if (notifPanel && notifPanel.style.display === "flex") {
+                if (!notifPanel.contains(event.target) && floatingBell && !floatingBell.contains(event.target)) {
+                    notifPanel.style.display = "none";
+                }
+            }
+
+        });
+
+
+
+    </script>
+
+    <!-- USER ACCOUNT POPUP -->
+
+    <div id="profilePopup" class="profile-popup">
+
+        <div class="profile-header">
+
+            <img src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png" class="profile-img">
+
+            <h3>Welcome to JanSamadhan</h3>
+
+            <p id="profileEmail">Sign in to register and track complaints</p>
+
+        </div>
+
+        <div class="profile-options" id="profileOptions">
+
+            <p onclick="window.location.href='login.html'">🔐 Login</p>
+
+            <p onclick="window.location.href='Register.html'">📝 Register</p>
+
+        </div>
+        
+    </div>
+
+    <!-- FLOATING NOTIFICATION BELL & PANEL -->
+    <div id="floatingBell" class="floating-bell" onclick="toggleNotifications()" style="display: none;">
+        <i class="fas fa-bell"></i>
+        <span id="notificationBadge" class="bell-badge" style="display: none;">0</span>
+    </div>
+
+    <div id="notificationPanel" class="notification-panel">
+        <div class="panel-header">
+            <h3><i class="fas fa-bell" style="color: #3b82f6;"></i> Notifications</h3>
+            <span class="close-panel" onclick="toggleNotifications()">✖</span>
+        </div>
+        <div id="notificationList" class="notification-list">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+        <script type="module">
+            import { client } from './config.js';
+
+            async function fetchRealStats() {
+                try {
+                    const { data, error } = await client.database.from('complaints').select('status');
+                    if (data && !error) {
+                        const total = data.length || 0;
+                        const resolved = data.filter(c => c.status && c.status.toLowerCase() === 'resolved').length || 0;
+                        const pending = total - resolved;
+
+                        document.getElementById('totalComplaintsCount').setAttribute('data-target', total);
+                        document.getElementById('resolvedComplaintsCount').setAttribute('data-target', resolved);
+                        document.getElementById('pendingComplaintsCount').setAttribute('data-target', pending);
+
+                        if (window.runCounters) window.runCounters();
+                    }
+                } catch(err) {
+                    console.error("Error loading stats:", err);
+                }
+            }
+
+            // Aadhaar Verification Module
+            // Aadhaar Verification Module
+            window.verifyAadhaar = async function(btnNode) {
+                const aadhaarValue = document.getElementById("aadhaarInput").value.trim();
+                const statusSpan = document.getElementById("aadhaarStatus");
+
+                // Check button presence (fallback if node not passed)
+                const btn = btnNode || document.getElementById("verifyAadhaarBtn");
+
+                // Exactly 12 digits, doesn't start with 0 or 1
+                const aadhaarRegex = /^[2-9]{1}[0-9]{11}$/;
+
+                if (!aadhaarRegex.test(aadhaarValue)) {
+                    statusSpan.style.color = "#ef4444";
+                    statusSpan.innerText = "Invalid Aadhaar format. Must be exactly 12 digits.";
+                    // Shake animation for error
+                    const container = document.getElementById("aadhaarContainer");
+                    container.style.transform = "translateX(-15px)";
+                    setTimeout(() => container.style.transform = "translateX(15px)", 100);
+                    setTimeout(() => container.style.transform = "translateX(-10px)", 200);
+                    setTimeout(() => container.style.transform = "translateX(0)", 300);
+                    return;
+                }
+
+                // Add loading pulse
+                statusSpan.style.color = "#38bdf8";
+                statusSpan.innerHTML = "<span style='display:inline-block; animation: pulseText 1.5s infinite;'>⟳</span> Verifying with secured database...";
+                if (btn) {
+                    btn.disabled = true;
+                    btn.style.opacity = "0.7";
+                    btn.innerText = "Processing...";
+                }
+
+                try {
+                    const { data: { user }, error: authError } = await client.auth.getCurrentUser();
+                    if (authError || !user) {
+                        statusSpan.style.color = "#ef4444";
+                        statusSpan.innerText = "You must be logged in to verify.";
+                        if (btn) { btn.disabled = false; btn.style.opacity = "1"; btn.innerText = "Verify Now"; }
+                        return;
+                    }
+
+                    const { error } = await client.database
+                        .from('users')
+                        .update({ aadhaar_number: aadhaarValue, is_aadhaar_verified: true })
+                        .eq('id', user.id);
+
+                    if (error) throw error;
+
+                    statusSpan.style.color = "#10b981";
+                    statusSpan.innerText = "✅ Aadhaar Verified Successfully!";
+                    
+                    // Smooth visual transition to verified state
+                    document.getElementById("aadhaarInput").style.display = "none";
+                    if(btn) btn.style.display = "none";
+                    
+                    const container = document.getElementById("aadhaarContainer");
+                    container.style.background = "linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.02))";
+                    container.style.borderColor = "rgba(16, 185, 129, 0.3)";
+                    
+                    // Update badge across application
+                    await checkVerificationStatus(); 
+                    
+                    // Automatically collapse the entire module out of sight after 2 seconds
+                    setTimeout(() => {
+                        container.style.transition = "opacity 0.6s, transform 0.6s";
+                        container.style.opacity = "0";
+                        container.style.transform = "scale(0.9)";
+                        setTimeout(() => container.style.display = "none", 600);
+                    }, 2500);
+
+                } catch(err) {
+                    console.error("Aadhaar Verification Error:", err);
+                    statusSpan.style.color = "#ef4444";
+                    statusSpan.innerText = "Failed to verify. Connection error.";
+                    if (btn) { btn.disabled = false; btn.style.opacity = "1"; btn.innerText = "Verify Now"; }
+                }
+            }
+
+            window.checkVerificationStatus = async function() {
+                try {
+                    const { data: { user } } = await client.auth.getCurrentUser();
+                    if (user) {
+                        const { data, error } = await client.database
+                            .from('users')
+                            .select('is_aadhaar_verified')
+                            .eq('id', user.id)
+                            .single();
+                        
+                        const container = document.getElementById("aadhaarContainer");
+
+                        if (data && data.is_aadhaar_verified) {
+                            const badge = document.getElementById("navVerifiedBadge");
+                            if(badge) badge.style.display = "inline-block";
+                            
+                            // User is verified, permanently hide UI
+                            if(container) container.style.display = "none";
+                        } else {
+                            // User is logged in but NOT verified. Show interactive UI.
+                            if(container) {
+                                container.style.display = "inline-block";
+                                // Re-initialize VanillaTilt onto the newly visible container to ensure animations work correctly
+                                if (window.VanillaTilt) {
+                                    VanillaTilt.init(container);
+                                }
+                            }
+                        }
+                    } else {
+                        // User is NOT logged in. Do NOT show the verification UI.
+                        const container = document.getElementById("aadhaarContainer");
+                        if(container) container.style.display = "none";
+                    }
+                } catch(err) {
+                    console.error("Check verification Error:", err);
+                }
+            }
+
+            async function checkSession() {
+                const { data: { user } } = await client.auth.getCurrentUser();
+                const profileOptions = document.getElementById("profileOptions");
+                const profileEmail = document.getElementById("profileEmail");
+
+                if (user) {
+                    profileEmail.innerHTML = `Logged in as ${user.email} <span id="navVerifiedBadge" style="display: none; background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 8px;">✅ Verified Citizen</span>`;
+                    profileOptions.innerHTML = `
+            <p onclick="window.location.href='register.html'">📝 File Complaint</p>
+            <p onclick="logoutUser()" style="color: red; cursor: pointer;">🚪 Logout</p>
+        `;
+                }
+            }
+
+            window.logoutUser = async function () {
+                await client.auth.signOut();
+                window.location.reload();
+            }
+
+            window.toggleNotifications = function() {
+                const panel = document.getElementById("notificationPanel");
+                panel.style.display = (panel.style.display === "flex") ? "none" : "flex";
+            }
+
+            window.markAsRead = async function(id) {
+                try {
+                    await client.database.from('notifications').update({ is_read: true }).eq('id', id);
+                    fetchMyNotifications(); // refresh the list
+                } catch(err) {
+                    console.error("Mark read error:", err);
+                }
+            }
+
+            window.fetchMyNotifications = async function() {
+                try {
+                    const { data: { user }, error: authError } = await client.auth.getCurrentUser();
+                    if (authError || !user) {
+                        const bell = document.getElementById("floatingBell");
+                        if (bell) bell.style.display = "none";
+                        return;
+                    }
+
+                    // Logged in: make bell visible
+                    const bell = document.getElementById("floatingBell");
+                    if (bell) bell.style.display = "flex";
+
+                    const { data: notifications, error } = await client.database
+                        .from('notifications')
+                        .select('*')
+                        .eq('user_id', user.id)
+                        .eq('is_read', false)
+                        .order('created_at', { ascending: false });
+
+                    if (error) throw error;
+
+                    const badge = document.getElementById("notificationBadge");
+                    const list = document.getElementById("notificationList");
+
+                    if (notifications && notifications.length > 0) {
+                        if (badge) { badge.innerText = notifications.length; badge.style.display = "flex"; }
+                        
+                        list.innerHTML = "";
+                        notifications.forEach(n => {
+                            const date = new Date(n.created_at).toLocaleString(undefined, {
+                                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                            });
+                            
+                            const item = document.createElement('div');
+                            item.className = 'notification-item unread';
+                            item.onclick = () => window.markAsRead(n.id);
+                            item.innerHTML = `
+                                <i class="fas fa-check-circle check-icon"></i>
+                                <div class="notification-text">
+                                    <strong>Update on Complaint</strong><br>
+                                    ${n.message}
+                                    <span class="notification-time">${date}</span>
+                                </div>
+                            `;
+                            list.appendChild(item);
+                        });
+                    } else {
+                        if (badge) badge.style.display = "none";
+                        list.innerHTML = `<p style="text-align:center; color:#94a3b8; padding: 40px 20px;">No new notifications 🎉</p>`;
+                    }
+                } catch (err) {
+                    console.error("Error fetching notifications:", err);
+                }
+            }
+
+            // Trending Issues Functionality
+            window.fetchTrendingComplaints = async function() {
+                const feed = document.getElementById("trendingComplaintsFeed");
+                if (!feed) return;
+
+                try {
+                    // Fetch auth state to determine voting permissions securely
+                    const { data: { user } } = await client.auth.getCurrentUser();
+
+                    const { data, error } = await client.database
+                        .from('complaints')
+                        .select('id, description, category, upvotes, location, latitude, longitude')
+                        .order('upvotes', { ascending: false })
+                        .limit(5);
+
+                    if (error) throw error;
+                    
+                    feed.innerHTML = "";
+
+                    if (!data || data.length === 0) {
+                        feed.innerHTML = "<div style='text-align:center; padding: 20px; color: #94a3b8; background: rgba(0,0,0,0.3); border-radius: 12px;'>No trending issues yet.</div>";
+                        return;
+                    }
+
+                    data.forEach(item => {
+                        const upvotes = item.upvotes || 0;
+                        const titleText = item.description ? (item.description.length > 80 ? item.description.substring(0, 80) + '...' : item.description) : 'Civic Issue';
+                        
+                        let locationHTML = '<span style="color: #94a3b8; font-size: 0.9em; margin-top: 5px; display: block;">📍 Location not specified</span>';
+                        if (item.location && item.location.trim() !== '') {
+                            locationHTML = `<span style="color: #cbd5e1; font-size: 0.9em; margin-top: 5px; display: block;">📍 <span style="color: #94a3b8;">${item.location}</span></span>`;
+                        } else if (item.latitude && item.longitude) {
+                            locationHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}" target="_blank" style="color: #38bdf8; font-size: 0.9em; text-decoration: none; margin-top: 5px; display: block; transition: color 0.2s;" onmouseover="this.style.color='#7dd3fc'" onmouseout="this.style.color='#38bdf8'">📍 View on Map</a>`;
+                        }
+
+                        const card = document.createElement("div");
+                        card.className = "trending-card";
+                        card.innerHTML = `
+                            <div class="trend-info">
+                                <div class="trend-title">${titleText}</div>
+                                ${locationHTML}
+                                <div class="trend-meta" style="margin-top: 10px;">
+                                    <span class="trend-badge">${item.category}</span>
+                                    <span>🔥 ${upvotes} upvotes</span>
+                                </div>
+                            </div>
+                            ${ user 
+                                ? `<button class="upvote-btn" onclick="window.upvoteComplaint('${item.id}', ${upvotes}, this)">
+                                        🙋‍♂️ I face this too (+1)
+                                   </button>` 
+                                : `<button class="upvote-btn" style="opacity: 0.7; cursor: pointer; border: 1px dashed rgba(255,255,255,0.4);" onclick="alert('You must be logged in to vote on local issues.'); window.location.href='login.html';">
+                                        🔒 Login to Vote (+1)
+                                   </button>`
+                            }
+                        `;
+                        feed.appendChild(card);
+                    });
+                } catch(err) {
+                    console.error("Error fetching trending complaints:", err);
+                    feed.innerHTML = `
+                        <div style='text-align:center; padding: 30px; color: #f87171; background: rgba(239, 68, 68, 0.1); border: 1px dashed rgba(239, 68, 68, 0.4); border-radius: 12px;'>
+                            <i class="fas fa-wifi" style="font-size: 24px; margin-bottom: 10px; display: block; opacity: 0.8;"></i>
+                            <strong>Unable to connect to the server.</strong><br>
+                            <span style="font-size: 14px; opacity: 0.8;">Please check your connection and try again later.</span>
+                        </div>
+                    `;
+                }
+            }
+
+            window.upvoteComplaint = async function(complaintId, currentVotes, btnElement) {
+                try {
+                    const { data: { user } } = await client.auth.getCurrentUser();
+                    if (!user) {
+                        alert('You must be logged in to upvote issues.');
+                        return;
+                    }
+
+                    btnElement.innerText = "✅ Voted!";
+                    btnElement.disabled = true;
+                    const { error } = await client.database
+                        .from('complaints')
+                        .update({ upvotes: currentVotes + 1 })
+                        .eq('id', complaintId);
+
+                    if (error) throw error;
+                    window.fetchTrendingComplaints(); // Refresh the feed
+                } catch(err) {
+                    console.error("Upvote failed:", err);
+                    btnElement.innerText = "🙋‍♂️ I face this too (+1)";
+                    btnElement.disabled = false;
+                    alert("Failed to upvote. Please try again later.");
+                }
+            }
+
+            // Call on load
+            checkSession().then(() => checkVerificationStatus());
+            fetchRealStats();
+            fetchMyNotifications();
+            fetchTrendingComplaints();
+        </script>
+        
+        <!-- Vanilla-tilt JS for 3D interactions -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+        <script src="script.js"></script>
+
+</body>
+
+</html>

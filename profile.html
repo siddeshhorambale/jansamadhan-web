@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - JanSamadhan</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Styling for a colorful, interactive portal UI inspired by the mockup */
+    :root {
+      --primary-green: #114232;
+      --primary-orange: #f97316;
+      --primary-orange-hover: #ea580c;
+      --danger-color: #dc3545;
+      --danger-hover: #c82333;
+      --secondary-color: #f3f4f6;
+      --secondary-hover: #e5e7eb;
+      --bg-color: #f0f2f5;
+      --card-bg: #ffffff;
+      --text-dark: #1f1f1f;
+      --text-label: #8c8c8c;
+      
+      --status-pending: #fbbf24;
+      --status-resolved: #10b981;
+      --status-in-progress: #38bdf8;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 0;
+      color: var(--text-dark);
+    }
+
+    /* Layout Containers */
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    /* Top Action Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    
+    .top-bar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--primary-green);
+      font-weight: 700;
+    }
+    
+    .top-actions {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .home-btn {
+      background-color: #ffffff;
+      color: var(--text-dark);
+      border: 1px solid #d1d5db;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .home-btn:hover {
+      background-color: var(--secondary-color);
+    }
+
+    .logout-btn {
+      background-color: transparent;
+      color: var(--danger-color);
+      border: 1px solid var(--danger-color);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logout-btn:hover {
+      background-color: var(--danger-color);
+      color: white;
+    }
+
+    /* Global Card Style */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      padding: 24px 30px;
+      margin-bottom: 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    /* ----------------------------------
+       PROFILE VIEW MODE
+       ---------------------------------- */
+    
+    /* Header Card (Avatar + Role) */
+    .profile-header-card {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+    
+    .avatar-wrapper {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+    }
+    .avatar-view {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid white;
+    }
+    
+    .header-details h3 {
+      color: var(--primary-green);
+      margin: 0 0 5px 0;
+      font-size: 22px;
+    }
+    .header-details .role-text {
+      color: var(--text-dark);
+      margin: 0 0 5px 0;
+      font-weight: 500;
+      font-size: 15px;
+    }
+    .header-details .location-text {
+      color: var(--text-label);
+      margin: 0;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Info Cards Config */
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0f0f0;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .card-header-flex h2 {
+      margin: 0;
+      color: var(--primary-green);
+      font-size: 18px;
+    }
+    
+    .edit-btn {
+      background-color: var(--primary-orange);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    .edit-btn:hover {
+      background-color: var(--primary-orange-hover);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px 15px;
+    }
+    @media (max-width: 600px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .info-group label {
+      display: block;
+      color: var(--text-label);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .info-group span {
+      display: block;
+      color: var(--text-dark);
+      font-weight: 500;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+
+    /* ----------------------------------
+       PROFILE EDIT MODE
+       ---------------------------------- */
+    .profile-edit.hidden {
+      display: none;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+    
+    .form-group label {
+      display: block;
+      color: var(--primary-green);
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .form-group input[type="text"], 
+    .form-group textarea,
+    .form-group input[type="file"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 15px;
+      background-color: #f9fafb;
+      transition: all 0.2s;
+    }
+    .form-group input[type="text"]:focus, 
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-orange);
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+      justify-content: flex-end;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 20px;
+    }
+    .save-btn {
+      background-color: var(--success-color);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background-color 0.2s;
+    }
+    .save-btn:hover { background-color: var(--success-hover); }
+    
+    .cancel-btn {
+      background-color: white;
+      color: var(--text-dark);
+      border: 1px solid #d1d5db;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background-color 0.2s;
+    }
+    .cancel-btn:hover { background-color: var(--secondary-hover); }
+
+
+    /* ----------------------------------
+       COMPLAINT HISTORY
+       ---------------------------------- */
+    .table-responsive {
+      overflow-x: auto;
+    }
+    .complaint-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .complaint-table th, .complaint-table td {
+      padding: 16px 14px;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 15px;
+    }
+    .complaint-table th {
+      font-weight: 600;
+      color: var(--text-label);
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .complaint-table tbody tr {
+      transition: background-color 0.2s;
+    }
+    .complaint-table tbody tr:hover {
+      background-color: #f9fafb;
+    }
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 50rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: #000;
+      text-transform: uppercase;
+      display: inline-block;
+      text-align: center;
+      min-width: 95px;
+      letter-spacing: 0.5px;
+    }
+    .status-pending { background-color: var(--status-pending); color: #000; }
+    .status-resolved { background-color: var(--status-resolved); color: #fff; }
+    .status-in-progress { background-color: var(--status-in-progress); color: #000; }
+
+    /* Loader */
+    .loader-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .loader-overlay.hidden {
+      display: none;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary-green);
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Loading State -->
+  <div id="loader" class="loader-overlay hidden">
+    <div class="spinner"></div>
+    <div style="font-weight: 600; color: #114232; font-size: 16px;">Loading your profile...</div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Header -->
+    <header class="top-bar">
+      <h1>My Profile</h1>
+      <div class="top-actions">
+        <a href="index.html" class="home-btn"><i class="fas fa-home"></i> Home</a>
+        <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </header>
+
+    <!-- View Mode Container -->
+    <div id="profileViewSection">
+      
+      <!-- Card 1: Avatar & Identity -->
+      <div class="card profile-header-card">
+        <div class="avatar-wrapper">
+          <img id="viewAvatar" class="avatar-view" src="https://ui-avatars.com/api/?name=User&background=random" alt="User Avatar">
+        </div>
+        <div class="header-details">
+          <h3 id="viewNameTitle">Loading Menu...</h3>
+          <p class="role-text">Citizen User</p>
+          <p class="location-text"><i class="fas fa-map-marker-alt"></i> JanSamadhan Network</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Personal Information -->
+      <div class="card info-card">
+        <div class="card-header-flex">
+          <h2>Personal Information</h2>
+          <button id="editProfileBtn" class="edit-btn">Edit <i class="fas fa-pencil-alt"></i></button>
+        </div>
+        
+        <div class="info-grid">
+          <div class="info-group">
+            <label>Full Name</label>
+            <span id="viewName">Loading...</span>
+          </div>
+          <div class="info-group">
+            <label>Email Address</label>
+            <span id="viewEmail">Loading...</span>
+          </div>
+          <div class="info-group">
+            <label>Phone Number</label>
+            <span id="viewPhone">Loading...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Exact Address Details -->
+      <div class="card info-card">
+        <div class="card-header-flex">
+          <h2>Address</h2>
+        </div>
+        <div class="info-grid" style="grid-template-columns: 1fr;">
+          <div class="info-group">
+            <label>Primary Residential Address</label>
+            <span id="viewAddress">Loading...</span>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Edit Mode Container -->
+    <div id="profileEditSection" class="card profile-edit hidden">
+      <div class="card-header-flex">
+        <h2>Edit Profile Information</h2>
+      </div>
+      
+      <form id="profileForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="editAvatarFile">Profile Photo <span style="color:var(--text-label); font-weight:normal;">(Optional image)</span></label>
+            <input type="file" id="editAvatarFile" accept="image/*">
+          </div>
+          
+          <div class="form-group">
+            <label for="editFullName">Full Name</label>
+            <input type="text" id="editFullName" required placeholder="Enter your full name">
+          </div>
+          
+          <div class="form-group">
+            <label for="editPhone">Phone Number</label>
+            <input type="text" id="editPhone" placeholder="Enter your phone number">
+          </div>
+          
+          <div class="form-group full-width">
+            <label for="editAddress">Address</label>
+            <textarea id="editAddress" rows="4" placeholder="Enter your full address"></textarea>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" id="cancelEditBtn" class="cancel-btn">Cancel</button>
+          <button type="submit" class="save-btn"><i class="fas fa-check"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Complaint History Card -->
+    <div class="card">
+      <div class="card-header-flex" style="border-bottom: none; margin-bottom: 5px;">
+        <h2>My Complaint History</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="complaint-table">
+          <thead>
+            <tr>
+              <th>Tracking ID</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsTableBody">
+            <tr>
+              <td colspan="4" style="text-align: center; color: #6c757d; padding: 25px;">
+                Loading complaints...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+  </div> <!-- container -->
+
+
+  <!-- JavaScript Modules for InsForge SDK Integration -->
+  <script type="module">
+    import { client } from './insforge.js';
+
+    // State Variables
+    let currentUser = null;
+    let profileData = null;
+
+    // DOM Elements Reference Map
+    const elements = {
+      loader: document.getElementById('loader'),
+      viewSection: document.getElementById('profileViewSection'),
+      editSection: document.getElementById('profileEditSection'),
+      
+      // View Elements
+      viewAvatar: document.getElementById('viewAvatar'),
+      viewNameTitle: document.getElementById('viewNameTitle'),
+      viewName: document.getElementById('viewName'),
+      viewEmail: document.getElementById('viewEmail'),
+      viewPhone: document.getElementById('viewPhone'),
+      viewAddress: document.getElementById('viewAddress'),
+      
+      // Form Elements
+      profileForm: document.getElementById('profileForm'),
+      editFullName: document.getElementById('editFullName'),
+      editPhone: document.getElementById('editPhone'),
+      editAddress: document.getElementById('editAddress'),
+      editAvatarFile: document.getElementById('editAvatarFile'),
+      
+      // Buttons
+      editBtn: document.getElementById('editProfileBtn'),
+      cancelBtn: document.getElementById('cancelEditBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      
+      // History Table
+      complaintsTableBody: document.getElementById('complaintsTableBody')
+    };
+
+    // Application Initialization
+    async function init() {
+      showLoader();
+      
+      try {
+        // 1. Authentication Check
+        const { data: { user }, error } = await client.auth.getCurrentUser();
+        
+        // If there's an error or no user, redirect to login page immediately
+        if (error || !user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        
+        currentUser = user;
+        
+        // 2. Fetch all necessary data concurrently
+        await Promise.all([
+          loadProfileData(),
+          loadComplaintsData()
+        ]);
+
+      } catch (err) {
+        console.error("Initialization Error:", err);
+        alert("Failed to load profile data securely. Please try again or re-login.");
+      } finally {
+        hideLoader();
+      }
+
+      // 3. Attach Event Listeners
+      elements.logoutBtn.addEventListener('click', handleLogout);
+      elements.editBtn.addEventListener('click', toggleEditMode);
+      elements.cancelBtn.addEventListener('click', toggleEditMode);
+      elements.profileForm.addEventListener('submit', handleProfileSubmit);
+    }
+
+    // Load Profile Data from InsForge Database
+    async function loadProfileData() {
+      const { data, error } = await client.database.from('users').select('*').eq('id', currentUser.id);
+      
+      if (error) {
+        console.error("Error fetching user profile:", error);
+        return;
+      }
+
+      // If user record exists, populate local data wrapper
+      if (data && data.length > 0) {
+        profileData = data[0];
+      } else {
+        // Fallback or Initial Profile state conceptually
+        profileData = {
+          full_name: currentUser.email.split('@')[0],
+          phone: '',
+          address: '',
+          avatar_url: ''
+        };
+      }
+      
+      updateProfileUI();
+    }
+
+    // Load Complaint Data from InsForge Database
+    async function loadComplaintsData() {
+      // Order by created_at descending (newest first)
+      const { data, error } = await client.database.from('complaints').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      
+      // Clear the loading state
+      elements.complaintsTableBody.innerHTML = ''; 
+
+      if (error) {
+        console.error("Error fetching complaints:", error);
+        elements.complaintsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red; padding: 20px;">Failed to load complaints.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        elements.complaintsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: #8c8c8c; padding: 25px;"><i class="fas fa-inbox fa-2x" style="margin-bottom:10px; display:block; opacity:0.3;"></i>No complaints found for this account.</td></tr>';
+        return;
+      }
+
+      // Process and render complaint rows perfectly
+      data.forEach(complaint => {
+        const tr = document.createElement('tr');
+        
+        // Logical Status Color coding
+        let statusClass = 'status-pending';
+        let displayStatus = complaint.status || 'Pending';
+        const rawStatus = displayStatus.toLowerCase();
+        
+        if (rawStatus === 'resolved') statusClass = 'status-resolved';
+        else if (rawStatus === 'in progress' || rawStatus === 'progress') statusClass = 'status-in-progress';
+        
+        const trackingId = complaint.id || complaint.tracking_id || 'N/A';
+        const category = complaint.category || complaint.complaint_type || 'N/A';
+        
+        tr.innerHTML = `
+          <td><strong>#${trackingId}</strong></td>
+          <td>${category}</td>
+          <td>${complaint.description || 'N/A'}</td>
+          <td><span class="status-badge ${statusClass}">${displayStatus}</span></td>
+        `;
+        
+        elements.complaintsTableBody.appendChild(tr);
+      });
+    }
+
+    // Sync HTML fields with latest Profile state
+    function updateProfileUI() {
+      const fallbackName = profileData.full_name || 'User';
+      const defaultAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(fallbackName) + '&background=114232&color=fff&size=128';
+      
+      elements.viewAvatar.src = profileData.avatar_url || defaultAvatar;
+      elements.viewNameTitle.textContent = fallbackName;
+      elements.viewName.textContent = profileData.full_name || '-';
+      elements.viewEmail.textContent = currentUser.email; 
+      elements.viewPhone.textContent = profileData.phone || '-';
+      elements.viewAddress.textContent = profileData.address || '-';
+    }
+
+    // Fill form input fields before the user edits them
+    function populateFormFields() {
+      elements.editFullName.value = profileData.full_name || '';
+      elements.editPhone.value = profileData.phone || '';
+      elements.editAddress.value = profileData.address || '';
+      elements.editAvatarFile.value = ''; // Reset file input to clean slate
+    }
+
+    // Toggle logic for displaying View vs Edit layouts
+    function toggleEditMode() {
+      if (elements.viewSection.classList.contains('hidden')) {
+        // Action: Cancel/Hide Edit Mode
+        elements.viewSection.classList.remove('hidden');
+        elements.editSection.classList.add('hidden');
+      } else {
+        // Action: Open Edit Mode
+        populateFormFields();
+        elements.viewSection.classList.add('hidden');
+        elements.editSection.classList.remove('hidden');
+      }
+    }
+
+    // Submit and Apply Form Changes to DB and SDK
+    async function handleProfileSubmit(e) {
+      e.preventDefault();
+      showLoader();
+      
+      const full_name = elements.editFullName.value.trim();
+      const phone = elements.editPhone.value.trim();
+      const address = elements.editAddress.value.trim();
+      const avatarFile = elements.editAvatarFile.files[0];
+      
+      let avatar_url = profileData.avatar_url;
+
+      try {
+        // Execute InsForge Storage Upload Routine
+        if (avatarFile) {
+          const fileExt = avatarFile.name.split('.').pop();
+          // Safe distinct filename per user & timestamp
+          const fileName = `${currentUser.id}_${Date.now()}.${fileExt}`;
+          
+          // Step 1: Upload to Avatars storage bucket
+          const { data: uploadData, error: uploadError } = await client.storage.from('avatars').upload(fileName, avatarFile);
+          
+          if (uploadError) throw uploadError;
+          
+          // Step 2: Fetch corresponding public asset link
+          const urlRes = client.storage.from('avatars').getPublicUrl(fileName);
+          
+          // Step 3: Extract perfectly
+          avatar_url = urlRes?.data?.publicUrl || urlRes?.publicUrl || urlRes;
+        }
+        
+        // Execute Database Update Command for attributes
+        const { error: updateError } = await client.database.from('users').update({ 
+          full_name, 
+          phone, 
+          address, 
+          avatar_url 
+        }).eq('id', currentUser.id);
+
+        if (updateError) throw updateError;
+        
+        // Everything saved; Now inject local state and restore view mode UI
+        profileData = { ...profileData, full_name, phone, address, avatar_url };
+        updateProfileUI();
+        toggleEditMode();
+        
+      } catch (err) {
+        console.error("Failed to update profile details:", err);
+        alert("Action failed: " + (err.message || 'Check browser console line error for more details.'));
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // Terminate Session safely
+    async function handleLogout() {
+      try {
+        await client.auth.signOut();
+      } catch (e) {
+        console.error("Error signing server session out:", e);
+      }
+      window.location.href = 'login.html';
+    }
+
+    // Utilities
+    function showLoader() { elements.loader.classList.remove('hidden'); }
+    function hideLoader() { elements.loader.classList.add('hidden'); }
+
+    // Bootstrap app
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JanSamadhan Admin Control</title>
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Vanilla Tilt for 3D physics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            /* Deep, animated dark gradient */
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #000000, #334155);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Admin Header */
+        .admin-header {
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .admin-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: -webkit-linear-gradient(45deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            background: rgba(225, 29, 72, 0.1);
+            color: #f43f5e;
+            border: 1px solid #e11d48;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e11d48;
+            color: white;
+            box-shadow: 0 0 15px rgba(225, 29, 72, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f8fafc;
+            border-left: 5px solid #38bdf8;
+            padding-left: 15px;
+        }
+
+        /* Glowing Search Bar */
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .search-container::before {
+            content: "🔍";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0.7;
+        }
+
+        /* Cascading Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        /* Frosted Glassmorphism Cards */
+        .complaint-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.5s ease-out, transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            
+            /* Staggered entrance animation base state */
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .complaint-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Photo Area */
+        .card-photo-container {
+            width: 100%;
+            height: 200px;
+            background-color: rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card-photo-container::after {
+            content: "👁️ View Image";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .card-photo-container:hover::after {
+            opacity: 1;
+        }
+
+        .card-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .card-photo-container:hover .card-photo {
+            transform: scale(1.05); /* Gentle internal zoom */
+        }
+
+        .photo-fallback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* Glowing Neon Badges */
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        .bg-water { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid #0ea5e9; box-shadow: 0 0 10px rgba(14,165,233,0.3);}
+        .bg-road { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid #94a3b8; box-shadow: 0 0 10px rgba(100,116,139,0.3);}
+        .bg-waste { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.3);}
+        .bg-electric { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.3);}
+        .bg-default { background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid #6366f1; box-shadow: 0 0 10px rgba(99,102,241,0.3);}
+
+        /* Card Content Text */
+        .card-content {
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transform: translateZ(20px); /* Works with vanilla-tilt */
+        }
+
+        .tracking-id {
+            font-size: 12px;
+            color: #38bdf8;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .citizen-info {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .meta-info {
+            font-size: 14px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        /* Action Buttons with Ripples */
+        .card-actions {
+            display: flex;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-approve {
+            color: #34d399;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-approve:hover { background: rgba(16, 185, 129, 0.15); }
+
+        .btn-reject { color: #fb7185; }
+        .btn-reject:hover { background: rgba(225, 29, 72, 0.15); }
+
+        /* Material Ripple Animation */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple-effect 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-effect {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* Fullscreen Image Lightbox Modal */
+        .lightbox-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .lightbox-img {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 12px;
+            box-shadow: 0 0 50px rgba(56, 189, 248, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .lightbox-modal.active .lightbox-img {
+            transform: scale(1);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 30px; right: 40px;
+            color: white; font-size: 40px; font-weight: bold;
+            cursor: pointer; transition: color 0.3s;
+        }
+        .lightbox-close:hover { color: #f43f5e; }
+
+        /* Preloader */
+        .loader {
+            text-align: center;
+            padding: 80px 40px;
+            font-size: 20px;
+            color: #94a3b8;
+            font-weight: 300;
+            grid-column: 1 / -1;
+            animation: pulseText 2s infinite ease-in-out;
+        }
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 20px;
+            color: #94a3b8;
+        }
+
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #38bdf8;
+            color: white;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .filter-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: #38bdf8;
+            color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Sort Dropdown */
+        .sort-select {
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            backdrop-filter: blur(10px);
+        }
+        .sort-select option {
+            background: #0f172a;
+            color: white;
+        }
+
+        /* Upvote Badge */
+        .upvote-badge {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.15); 
+            color: #ef4444; 
+            border: 1px solid #ef4444;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            margin-top: 5px;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <h2>
+            <img src="https://w7.pngwing.com/pngs/993/265/png-transparent-sarnath-museum-lion-capital-of-ashoka-pillars-of-ashoka-state-emblem-of-india-national-symbols-of-india-symbol.png" 
+                 alt="AshokStambh" 
+                 style="height: 40px; filter: invert(1) brightness(2);">
+            JanSamadhan Admin Control
+        </h2>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+        
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Pending Approvals</h1>
+            
+            <!-- Real-time Filter Search Bar -->
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by citizen name, tracking ID or location...">
+            </div>
+        </div>
+
+        <!-- Category Filter & Sorting -->
+        <div class="category-filter" id="categoryFilter" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="filter-btn active" data-category="All" onclick="filterComplaints('All')">All</button>
+                <button class="filter-btn" data-category="Road Problems" onclick="filterComplaints('Road Problems')">Roads</button>
+                <button class="filter-btn" data-category="Water Issues" onclick="filterComplaints('Water Issues')">Water</button>
+                <button class="filter-btn" data-category="Waste Management" onclick="filterComplaints('Waste Management')">Sanitation</button>
+                <button class="filter-btn" data-category="Electricity Issues" onclick="filterComplaints('Electricity Issues')">Electricity</button>
+            </div>
+            
+            <select class="sort-select" onchange="sortComplaints(this.value)">
+                <option value="Priority">Sort by Priority (Highest Votes)</option>
+                <option value="Newest">Sort by Newest</option>
+            </select>
+        </div>
+        
+        <div id="gridContainer" class="dashboard-grid">
+            <div class="loader" id="loader">Securely fetching pending complaints...</div>
+        </div>
+    </main>
+
+    <!-- Fullscreen Lightbox Modal -->
+    <div class="lightbox-modal" id="imageModal" onclick="closeLightbox(event)">
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-img" id="lightboxImg" src="" alt="Expanded Complaint Image">
+    </div>
+
+    <script type="module">
+        import { client } from './config.js';
+
+        let allComplaints = []; // Global cache for instantaneous search filtering
+
+        // 1. Strict Authentication Check
+        async function checkAuth() {
+            const { data: { user }, error } = await client.auth.getCurrentUser();
+            if (error || !user) {
+                alert("Unauthorized Access. Redirecting to login.");
+                window.location.href = "login.html";
+                return;
+            }
+            fetchPendingComplaints();
+        }
+
+        // 2. Fetch Unapproved Complaints
+        async function fetchPendingComplaints() {
+            const grid = document.getElementById('gridContainer');
+            try {
+                const { data, error } = await client.database
+                    .from('complaints')
+                    .select('*')
+                    .eq('is_approved', false)
+                    .order('upvotes', { ascending: false });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    grid.innerHTML = `<div class="empty-state">
+                        <h2 style="color:white; margin-bottom:10px;">🎉 All caught up!</h2>
+                        <p>There are no pending complaints awaiting your approval.</p>
+                    </div>`;
+                    return;
+                }
+
+                allComplaints = data; // Cache for the search bar
+                renderCards(data, grid);
+
+            } catch (err) {
+                console.error("Error fetching pending complaints:", err);
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #f87171; background: rgba(239, 68, 68, 0.1); border: 1px dashed rgba(239, 68, 68, 0.4); border-radius: 12px;">
+                        <i class="fas fa-wifi" style="font-size: 30px; margin-bottom: 15px; display: block; opacity: 0.8;"></i>
+                        <h3 style="margin-bottom: 10px;">Unable to connect to the server.</h3>
+                        <p style="font-size: 14px; opacity: 0.8;">Please check your connection and try again later.</p>
+                    </div>`;
+            }
+        }
+
+        // 3. Render Dashboard with Staggered Cascading Animations
+        function renderCards(complaints, container) {
+            container.innerHTML = "";
+            
+            if (complaints.length === 0) {
+                 container.innerHTML = `<div class="empty-state">No matching complaints found.</div>`;
+                 return;
+            }
+
+            complaints.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'complaint-card searchable-card';
+                card.id = `card-${item.tracking_id}`;
+                
+                // Add staggered mathematical entry delay
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                // Neon Badges
+                let badgeClass = 'bg-default';
+                const cat = item.category.toLowerCase();
+                if (cat.includes('water')) badgeClass = 'bg-water';
+                else if (cat.includes('road')) badgeClass = 'bg-road';
+                else if (cat.includes('waste')) badgeClass = 'bg-waste';
+                else if (cat.includes('electric') || cat.includes('power')) badgeClass = 'bg-electric';
+
+                // Lightbox injection for photos
+                const photoHTML = item.photo_url 
+                    ? `<img src="${item.photo_url}" class="card-photo" onclick="openLightbox(event, '${item.photo_url}')">`
+                    : `<div class="photo-fallback">📷</div>`;
+
+                const name = item.citizen_name || 'Anonymous';
+                const mobile = item.mobile || 'N/A';
+                const loc = item.location || 'Unknown';
+                const desc = item.description || 'No description provided.';
+
+                card.innerHTML = `
+                    <div class="card-photo-container">
+                        ${photoHTML}
+                        <div class="category-badge ${badgeClass}">${item.category}</div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="tracking-id">CMPL / ${item.tracking_id}</div>
+                        <div class="citizen-info">${name}</div>
+                        <div class="upvote-badge">🔥 ${item.upvotes || 0} Citizens Impacted</div>
+                        
+                        <div class="meta-info">📞 ${mobile}</div>
+                        <div class="meta-info">📍 ${loc}</div>
+                        
+                        <div class="description">${desc}</div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="action-btn btn-approve" onclick="window.processComplaint(event, '${item.tracking_id}', '${item.id}', '${item.user_id}', 'Approved', true)">
+                            ✅ Approve
+                        </button>
+                        <button class="action-btn btn-reject" onclick="window.processComplaint(event, '${item.tracking_id}', '${item.id}', '${item.user_id}', 'Rejected', false)">
+                            ❌ Reject
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Re-bind Vanilla Tilt to the newly injected cards
+            VanillaTilt.init(document.querySelectorAll(".complaint-card"), {
+                max: 5,
+                speed: 400,
+                glare: true,
+                "max-glare": 0.2,
+            });
+        }
+
+        // 4. Update Database & Smooth Fadeout
+        window.processComplaint = async function(event, trackingId, dbId, userId, newStatus, booleanApproved) {
+            // Material Ripple generation on click
+            createRipple(event);
+
+            const card = document.getElementById(`card-${trackingId}`);
+            if(!card) return;
+            const buttons = card.querySelectorAll("button");
+            
+            // Confirm Dialog
+            if(!confirm(`Mark ${trackingId} as ${newStatus} and notify citizen?`)) return;
+            buttons.forEach(btn => btn.disabled = true);
+
+            try {
+                const { error } = await client.database
+                    .from('complaints')
+                    .update({ status: newStatus, is_approved: booleanApproved })
+                    .eq('tracking_id', trackingId);
+
+                if (error) throw error;
+
+                // Dynamically Insert the Notification based on approval logic
+                const msg = booleanApproved 
+                    ? `Your complaint (Ref: ${trackingId}) has been successfully resolved. Our team has taken the necessary actions.`
+                    : `Your complaint (Ref: ${trackingId}) was rejected. Please review and feel free to resubmit.`;
+                
+                if (userId && userId !== 'undefined') {
+                    await client.database.from('notifications').insert([{
+                        user_id: userId,
+                        complaint_id: dbId,
+                        message: msg,
+                        is_read: false
+                    }]);
+                }
+
+                // Animate DOM Removal (Slide Left and Fade)
+                card.style.transform = 'translateX(-50px)';
+                card.style.opacity = '0';
+                
+                setTimeout(() => {
+                    card.remove();
+                    // Remove from global search cache
+                    allComplaints = allComplaints.filter(c => c.tracking_id !== trackingId);
+                    
+                    const grid = document.getElementById('gridContainer');
+                    if(grid.querySelectorAll('.complaint-card').length === 0) {
+                        grid.innerHTML = `<div class="empty-state">
+                            <h2 style="color:white; margin-bottom:10px;">🎉 All caught up!</h2>
+                            <p>There are no pending complaints awaiting your approval.</p>
+                        </div>`;
+                    }
+                }, 500);
+
+            } catch (err) {
+                console.error("Action Failed:", err);
+                alert("Database update failed. " + (err.message || ""));
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
+
+        // 5. Ripple Physics Function
+        window.createRipple = function(event) {
+            const button = event.currentTarget;
+            const circle = document.createElement("span");
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            
+            // Handle cross-browser relative sizing natively
+            const rect = button.getBoundingClientRect();
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - rect.left - radius}px`;
+            circle.style.top = `${event.clientY - rect.top - radius}px`;
+            circle.classList.add("ripple");
+            
+            const existing = button.querySelector('.ripple');
+            if (existing) existing.remove();
+            
+            button.appendChild(circle);
+        }
+
+        // Notification System - Admin Trigger
+        window.resolveComplaint = async function(complaintId, citizenUserId) {
+            try {
+                const { error: updateError } = await client.database
+                    .from('complaints')
+                    .update({ status: 'Resolved' })
+                    .eq('id', complaintId);
+
+                if (updateError) throw updateError;
+
+                const { error: insertError } = await client.database
+                    .from('notifications')
+                    .insert([{
+                        user_id: citizenUserId,
+                        complaint_id: complaintId,
+                        message: 'Your complaint has been successfully resolved. Our team has taken the necessary actions. Thank you for your patience and for helping improve our community!',
+                        is_read: false
+                    }]);
+
+                if (insertError) throw insertError;
+
+                console.log("Success: Complaint resolved and notification inserted.");
+            } catch (err) {
+                console.error("Error in resolveComplaint:", err);
+            }
+        }
+
+        // 6. Real-Time Instant Search Filter Logic
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const activeBtn = document.querySelector('.filter-btn.active');
+            const activeCat = activeBtn ? activeBtn.dataset.category : 'All';
+            window.filterComplaints(activeCat);
+        });
+
+        // 8. Category Filter Logic
+        window.filterComplaints = function(category) {
+            // Highlight active button
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.category === category) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('gridContainer');
+            
+            if (allComplaints.length === 0) return;
+
+            let filtered = [...allComplaints]; // Copy array to avoid mutating global state directly if needed
+
+            // Apply category filter
+            if (category !== 'All') {
+                filtered = filtered.filter(item => item.category === category);
+            }
+
+            // Apply search filter
+            if (term) {
+                filtered = filtered.filter(item => 
+                    (item.citizen_name && item.citizen_name.toLowerCase().includes(term)) ||
+                    (item.tracking_id && item.tracking_id.toLowerCase().includes(term)) ||
+                    (item.location && item.location.toLowerCase().includes(term))
+                );
+            }
+
+            // Apply sorting logic
+            if (window.currentSort === 'Priority') {
+                filtered.sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
+            } else if (window.currentSort === 'Newest') {
+                filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            }
+            
+            renderCards(filtered, grid);
+        };
+
+        window.currentSort = 'Priority';
+        
+        window.sortComplaints = function(sortType) {
+            window.currentSort = sortType;
+            const activeBtn = document.querySelector('.filter-btn.active');
+            const activeCat = activeBtn ? activeBtn.dataset.category : 'All';
+            window.filterComplaints(activeCat);
+        };
+
+        // 7. Lightbox Modal Engine
+        window.openLightbox = function(event, url) {
+            event.stopPropagation();
+            const modal = document.getElementById("imageModal");
+            document.getElementById("lightboxImg").src = url;
+            modal.classList.add("active");
+        }
+
+        window.closeLightbox = function(event) {
+            // Ensure clicking the image itself doesn't close it, only the background 
+            if (event.target !== document.getElementById("lightboxImg")) {
+                document.getElementById("imageModal").classList.remove("active");
+            }
+        }
+
+        // Handle Logout
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+            await client.auth.signOut();
+            window.location.href = "login.html";
+        });
+
+        // Boot
+        checkAuth();
+
+    </script>
+</body>
+</html>
